@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased (v0.3.8)
+## Unreleased (v0.3.9)
+
+### Changed
+
+- Upgrade SolidCraft to 0.52.0 and Mitcad to 0.77.0.
+- Pin the new Mitcad x86_64 AppImage SHA-256 from upstream release metadata.
+- Preserve reference engine pins and existing runtime smoke tests.
+
+## v0.3.8
 
 ### Changed
 

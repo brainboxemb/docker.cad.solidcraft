@@ -75,3 +75,7 @@ ghcr.io/brainboxemb/cad-mitcad:v0.3.7
 
 Consumers must not copy this repository's Dockerfile, version pins or release
 logic.
+
+## Operating procedure
+
+Read `docs/agent_manual.md` for PR merge and release execution and `docs/handoff.md` when resuming work. `docs/user_manual.md` is the operator guide.

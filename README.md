@@ -27,3 +27,9 @@ v0.2.0 through v0.3.6 remain immutable two-role releases. The legacy monolithic
 
 Version pins live in `versions.env`. See `docs/requirements.md`,
 `docs/design.md` and `docs/plan.md`.
+
+## Manuals
+
+- [User manual](docs/user_manual.md)
+- [Agent manual](docs/agent_manual.md)
+- [Agent handoff](docs/handoff.md)
