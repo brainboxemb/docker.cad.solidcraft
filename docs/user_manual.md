@@ -27,7 +27,7 @@ Mount model inputs and output directories explicitly. Supply the released verifi
 
 1. Open an issue and branch; update engine pins and runtime version in versions.env. Obtain upstream checksums for changed archives.
 2. Update CHANGELOG.md and open a PR. Require all runtime role smoke tests to pass.
-3. Merge using the repository's authorized merge mechanism. Verify the exact main commit and its edge build.
+3. In the GitHub PR, check that the latest commit has passed required checks, reviews are satisfied and there are no conflicts. Use the enabled GitHub Merge pull request control (or the permitted squash option if repository settings require it). Confirm the merge. Verify the exact main commit and its edge build. A `/merge` comment is not a documented merge mechanism in this repository.
 4. Qualify affected consumers against the exact candidate before immutable publication; record evidence in the issue.
 5. Dispatch Release with version and release_sha, or use the documented release-request/vX.Y.Z/<sha> branch mechanism. The release workflow tags the exact commit and dispatches Build.
 6. Verify tagged Build success, GitHub Release and all three published images. Consumers adopt explicitly.
