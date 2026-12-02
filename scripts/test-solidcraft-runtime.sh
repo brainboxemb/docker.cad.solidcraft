@@ -59,7 +59,7 @@ if missing:
 PY
 rm -f "$registry"
 
-slot_smoke="$(mktemp)"
+slot_smoke="$(mktemp --suffix=.json)"
 cat >"$slot_smoke" <<'JSON'
 {"commands":[
 {"command":"parameters.add","params":{"name":"slot_w","expression":"6 mm"}},
@@ -71,7 +71,7 @@ JSON
 solidcraft-cli run "$slot_smoke" --quiet
 rm -f "$slot_smoke"
 
-dimensioned_slot_smoke="$(mktemp)"
+dimensioned_slot_smoke="$(mktemp --suffix=.json)"
 cat >"$dimensioned_slot_smoke" <<'JSON'
 {"commands":[
 {"command":"parameters.add","params":{"name":"slot_len","expression":"30 mm"}},
@@ -87,7 +87,7 @@ JSON
 solidcraft-cli run "$dimensioned_slot_smoke" --quiet
 rm -f "$dimensioned_slot_smoke"
 
-plain_point_smoke="$(mktemp)"
+plain_point_smoke="$(mktemp --suffix=.json)"
 cat >"$plain_point_smoke" <<'JSON'
 {"commands":[
 {"command":"parameters.add","params":{"name":"slot_x","expression":"30 mm"}},
