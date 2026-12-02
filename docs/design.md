@@ -41,13 +41,11 @@ SolidCraft                trimesh
                           pyBOSL2
                           CadQuery
                           build123d
-                          CADCraft
 ```
 
 No runtime role contains `cad_verification`.
 
-CADCraft is installed only in the reference role because it is an independent
-CAD/reference renderer. Mitcad deliberately uses its own pinned Ubuntu 24.04
+CADCraft is not included in any runtime role. Mitcad deliberately uses its own pinned Ubuntu 24.04
 base because the v0.70.0 AppImage requires a newer glibc/libstdc++ ABI than the
 Bookworm base shared by the other roles. It is exposed through a small `mitcad-cli` wrapper that sets
 `APPIMAGE_EXTRACT_AND_RUN=1` and `QT_QPA_PLATFORM=offscreen` before entering
@@ -84,8 +82,6 @@ Images expose:
 - `CAD_RUNTIME_VERSION`;
 - `CAD_RUNTIME_ROLE`;
 - role-owned engine versions.
-
-The reference role also exposes `CADCRAFT_VERSION`.
 
 There is intentionally no `CAD_VERIFICATION_VERSION` image metadata.
 

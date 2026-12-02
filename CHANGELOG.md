@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased (v0.3.9)
+## Unreleased (v0.3.10)
+
+### Changed
+
+- Upgrade SolidCraft to 0.53.0 and Mitcad to 0.79.0.
+- Pin the upstream Mitcad x86_64 AppImage SHA-256; retain SolidCraft archive checksum validation.
+- Upgrade PythonSCAD to 1.2.2 and build123d to 0.13.0 in the reference role.
+- Keep CadQuery, pyBOSL2, base images and shared dependency pins unchanged.
+- Require exact installed PythonSCAD and build123d versions in the reference smoke.
+
+### Removed
+
+- Remove CADCraft from the reference role, including its archive, checksum pin,
+  build arguments and diagnostics. Require its absence in runtime smokes.
+
+## v0.3.9
 
 ### Changed
 

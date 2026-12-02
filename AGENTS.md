@@ -48,8 +48,8 @@ not transfer code ownership to this repository.
 
 Role images must stay separated by responsibility. `cad-solidcraft` contains
 SolidCraft plus its lightweight shared dependencies. `cad-reference` contains
-PythonSCAD, pyBOSL2, CadQuery, build123d and CADCraft plus the heavy reference
-stack. `cad-mitcad` contains the pinned Mitcad native runtime only plus the
+PythonSCAD, pyBOSL2, CadQuery and build123d plus the heavy reference
+stack. CADCraft is no longer included in any role. `cad-mitcad` contains the pinned Mitcad native runtime only plus the
 common base dependencies needed to execute it. Do not add a tool to multiple
 roles merely because an older monolithic image contained it.
 

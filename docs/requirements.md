@@ -56,7 +56,6 @@ time, for example as a mounted wheel on `PYTHONPATH`.
 - pyBOSL2;
 - CadQuery;
 - build123d;
-- CADCraft;
 - Pillow;
 - trimesh;
 - scipy;
@@ -66,7 +65,7 @@ time, for example as a mounted wheel on `PYTHONPATH`.
 
 It must not contain:
 
-- SolidCraft;
+- SolidCraft, Mitcad or CADCraft;
 - `lib.py.cad.verification` / `cad_verification`.
 
 The consumer supplies the exact released verification package at execution
@@ -131,11 +130,11 @@ SolidCraft smoke proves:
 
 Reference smoke proves:
 
-- PythonSCAD, pyBOSL2, CadQuery, build123d and CADCraft work;
-- CADCraft reports the exact pinned version;
+- PythonSCAD, pyBOSL2, CadQuery and build123d import successfully;
+- PythonSCAD, CadQuery and build123d report their exact pinned versions;
 - Pillow, trimesh, scipy and matplotlib are present;
 - `cad_verification` is absent;
-- SolidCraft and Mitcad are absent.
+- SolidCraft, Mitcad and CADCraft are absent.
 
 Mitcad smoke proves:
 
