@@ -14,7 +14,8 @@ ghcr.io/brainboxemb/cad-mitcad:<version>
 `cad-solidcraft` is the lightweight SolidCraft model/visual verification
 runtime. It deliberately excludes the trimesh/scipy/matplotlib geometry stack.
 `cad-reference` contains that geometry stack together with the independent
-PythonSCAD, pyBOSL2, CadQuery, build123d and CADCraft reference engines.
+PythonSCAD, pyBOSL2, CadQuery and build123d reference engines.
+CADCraft is no longer included starting with v0.3.10.
 `cad-mitcad` is an isolated native Mitcad runtime for explicitly selected
 experimental consumers; it does not contain SolidCraft or the reference-engine
 stack.

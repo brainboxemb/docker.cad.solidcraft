@@ -9,19 +9,20 @@ and main edge Build run 46384707354 completed successfully.
 
 Use versions.env at the release tag for exact dependency pins.
 
-## Role boundary
+## Candidate role boundary
 
 - `cad-solidcraft`: lightweight SolidCraft role.
-- `cad-reference`: independent PythonSCAD, pyBOSL2, CadQuery, build123d and CADCraft.
+- `cad-reference`: independent PythonSCAD, pyBOSL2, CadQuery and build123d (CADCraft removed).
 - `cad-mitcad`: isolated headless Mitcad AppImage with its pinned Ubuntu base.
 - Consumers supply the verification library separately.
 
 ## Current work
 
-Issue #42: qualify the next runtime, v0.3.10, with updated SolidCraft and Mitcad
-pins in versions.env. Both requested upstream releases exist and are not
-prereleases. Preserve reference pins, base images, archive verification and
-all current runtime and role-boundary smokes.
+Issue #42: qualify the next runtime, v0.3.10, with updated SolidCraft, Mitcad,
+PythonSCAD and build123d pins in versions.env. Remove CADCraft from the
+reference role as requested. Preserve CadQuery, pyBOSL2, base images and
+remaining archive verification; retain existing engine smokes and require
+CADCraft absence. Confirm no affected consumer requires the removed CLI.
 
 Release gates (record evidence in #42):
 
@@ -29,7 +30,7 @@ Release gates (record evidence in #42):
 2. Green main edge build for the exact merge commit.
 3. Qualify affected Forge and CAD consumers against the exact candidate,
    including existing relevant native model and sheet-metal regressions and
-   Mitcad geometry smokes. Recheck Forge #73 behavior; do not assume it is fixed.
+   Mitcad geometry smokes, and PythonSCAD/build123d reference comparisons. Recheck Forge #73 behavior; do not assume it is fixed.
 4. Request immutable release of that verified main commit.
 5. Confirm tagged Build, GitHub Release and all three role images.
 

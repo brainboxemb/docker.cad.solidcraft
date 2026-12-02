@@ -23,6 +23,7 @@ if importlib.util.find_spec("cad_verification") is not None:
 
 expected = {
     "cadquery": os.environ["CADQUERY_VERSION"],
+    "pythonscad": os.environ["PYTHONSCAD_VERSION"],
 }
 
 for distribution, version in expected.items():
@@ -44,7 +45,15 @@ assert yaml
 PY
 
 /opt/build123d/bin/python - <<'PY'
+import importlib.metadata as metadata
+import os
+
 import build123d
+
+expected = os.environ["BUILD123D_VERSION"]
+actual = metadata.version("build123d")
+if actual != expected:
+    raise SystemExit(f"build123d: expected {expected}, got {actual}")
 assert build123d
 PY
 
@@ -53,18 +62,14 @@ if command -v solidcraft-cli >/dev/null 2>&1; then
     exit 1
 fi
 
-if ! command -v cadcraft-cli >/dev/null 2>&1; then
-    echo "missing cadcraft-cli in reference runtime" >&2
+if command -v cadcraft-cli >/dev/null 2>&1 || [ -e /opt/cadcraft ]; then
+    echo "unexpected CADCraft installation in reference runtime" >&2
     exit 1
 fi
 
-CADCRAFT_OUTPUT="$(cadcraft-cli --version)"
-case "$CADCRAFT_OUTPUT" in
-    *"${CADCRAFT_VERSION}"*) ;;
-    *)
-        echo "cadcraft-cli: expected version ${CADCRAFT_VERSION}, got: ${CADCRAFT_OUTPUT}" >&2
-        exit 1
-        ;;
-esac
+if command -v mitcad-cli >/dev/null 2>&1 || [ -e /opt/mitcad ]; then
+    echo "unexpected Mitcad installation in reference runtime" >&2
+    exit 1
+fi
 
 echo "Reference runtime smoke test: PASS"
