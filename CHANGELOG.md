@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased (v0.3.10)
+## Unreleased (v0.3.11)
+
+### Changed
+
+- Upgrade SolidCraft to 0.54.1, including 0.54 performance improvements for features following fillets, shells and offsets.
+- Preserve all other dependency pins, role boundaries, archive verification and runtime smokes.
+
+## v0.3.10
 
 ### Changed
 
