@@ -1,11 +1,17 @@
 # Changelog
 
-## Unreleased (v0.3.11)
+## v0.3.11
 
 ### Changed
 
 - Upgrade SolidCraft to 0.54.1, including 0.54 performance improvements for features following fillets, shells and offsets.
 - Preserve all other dependency pins, role boundaries, archive verification and runtime smokes.
+
+### Known finding
+
+- Released Forge v0.30.1 qualification passed 334/335 stages; the sole native
+  slot-family saved-design volume deviation remains identical to v0.3.10.
+  Maintainer accepted it for publication in #44; Forge #1038 remains open.
 
 ## v0.3.10
 
