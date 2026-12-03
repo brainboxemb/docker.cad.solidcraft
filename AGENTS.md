@@ -40,6 +40,23 @@ Use the same release-management pattern as `docker.scad-toolchain`:
 
 Never rebuild an existing release tag with changed contents.
 
+## Continuous release execution
+
+For an authorized routine runtime upgrade, aim to complete the entire release
+in a single uninterrupted agent run (up to approximately 30 minutes when the
+execution environment permits). Do not stop merely because a PR is created or
+a CI job is running. Monitor the exact candidate checks, investigate failures,
+merge when authorized, verify main/edge, qualify affected consumers, request
+the immutable release, and verify tagged publication. Use CI wait time for
+independent qualification preparation and evidence/documentation work.
+
+Report unexpected problems promptly, including the exact failing gate and
+reproduction evidence. Resolve routine issues autonomously when safe; obtain
+maintainer approval for new scope, unresolved failures or release exceptions.
+Never bypass release gates or silently relax tests to finish within the time
+budget. If the run must end, record exact pending checks and the next action
+in the issue/handoff; distinguish a candidate from a published release.
+
 ## Runtime content
 
 Stable libraries used on nearly every SolidCraft verification run may be
