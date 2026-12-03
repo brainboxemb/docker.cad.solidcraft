@@ -2,13 +2,20 @@
 
 ## Current released state
 
-Runtime **v0.3.10** is the latest immutable published runtime, at commit
-`c7fb9c481a3c6534b551fd319500880b379e3689`. Tagged Build [46865071177](https://github.com/brainboxemb/docker.cad.solidcraft/actions/runs/46865071177)
-completed successfully; issue #42 is closed. The maintainer accepted the
-known slot-family saved-design volume difference for that release only;
-canonical Forge #1038 remains open. Recheck it without relaxing tolerances.
+Runtime **v0.3.11** is the latest immutable published runtime, released
+2026-12-03 at commit `0dd29d51b3719b00087893c3c183ed1771c134ea`.
+[Release](https://github.com/brainboxemb/docker.cad.solidcraft/releases/tag/v0.3.11),
+[main Build 47071836883](https://github.com/brainboxemb/docker.cad.solidcraft/actions/runs/47071836883)
+and [tagged Build 47074528517](https://github.com/brainboxemb/docker.cad.solidcraft/actions/runs/47074528517)
+are verified. Issue #44 is closed. All three role images passed build and
+post-pull smoke tests. Use versions.env at the release tag for exact pins.
 
-Use versions.env at the release tag for exact dependency pins.
+Released Forge v0.30.1 candidate qualification (Forge #1040,
+run 47072715701) passed 334/335 stages, including all 203 geometry stages.
+The sole native slot-family saved-design volume difference is unchanged from
+v0.3.10 (0.106677 mm³ vs 0.02 mm³ tolerance). The maintainer explicitly
+accepted this known finding for v0.3.11 publication; Forge #1038 remains open.
+Do not relax tolerances or treat the finding as fixed.
 
 ## Current role boundary
 
@@ -19,27 +26,12 @@ Use versions.env at the release tag for exact dependency pins.
 
 ## Current work
 
-Issue #44: qualify runtime v0.3.11 with the SolidCraft upgrade specified in
-versions.env. Preserve all other pins, archive checksum verification, role
-boundaries and existing smoke tests. Upstream tag commit:
-`c8cf30aafdb524964e11f46a48bc2ccd4009da0f`.
+No runtime release is pending. Consumers adopt immutable tags explicitly.
+Compare representative Forge DEV qualification timings when adopting v0.3.11;
+the upstream performance improvements are a motivation, not a proven
+end-to-end speedup or a hard timing gate. PR #28 remains separate historical
+smoke-hardening work.
 
-The upstream performance improvements avoid repeated geometry validation
-following fillets, shells and offsets. Compare representative Forge DEV
-qualification timings as diagnostics, not a hard wall-clock release gate.
-
-Release gates (record evidence in #44):
-
-1. Green PR build for the exact head; authorized merge.
-2. Green main edge build for the exact merge commit.
-3. Qualify released canonical Forge against the exact candidate commit-tagged
-   images via a temporary evidence-only PR with full model/library coverage.
-   Recheck native slot-family (#1038), sheet-metal (#73), and fillet followed by
-   hole/pocket/chamfer. Do not assume known findings are fixed or accepted for
-   this release. As agreed in #42, Forge DEV and CAD catalog adopt immutable
-   tags after publication; compare Forge DEV timings at that point.
-4. Request immutable release of that verified main commit.
-5. Confirm tagged Build, GitHub Release and all three role images.
-
-Keep existing tags immutable and downstream pins unchanged until explicit
-consumer adoption. PR #28 remains separate historical smoke-hardening work.
+Keep existing tags immutable. Future upgrades must follow the release gates
+in the agent and user manuals, including exact-head PR and main/edge builds,
+affected consumer qualification, and verified tagged publication.
