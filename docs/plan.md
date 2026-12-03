@@ -2,14 +2,13 @@
 
 ## Current released state
 
-Runtime **v0.3.9** is the latest immutable published runtime, released
-2026-11-30. Its commit is `41c484c7e45933f7fe4cfda69fa7d9aa6a78629a`.
-The authoritative tagged Build run [46388810925](https://github.com/brainboxemb/docker.cad.solidcraft/actions/runs/46388810925)
-and main edge Build run 46384707354 completed successfully.
+Runtime **v0.3.10** is the latest immutable published runtime, at commit
+`c7fb9c481a3c6534b551fd319500880b379e3689`. Tagged Build [46865071177](https://github.com/brainboxemb/docker.cad.solidcraft/actions/runs/46865071177)
+completed successfully; issue #42 is closed.
 
 Use versions.env at the release tag for exact dependency pins.
 
-## Candidate role boundary
+## Current role boundary
 
 - `cad-solidcraft`: lightweight SolidCraft role.
 - `cad-reference`: independent PythonSCAD, pyBOSL2, CadQuery and build123d (CADCraft removed).
@@ -18,19 +17,23 @@ Use versions.env at the release tag for exact dependency pins.
 
 ## Current work
 
-Issue #42: qualify the next runtime, v0.3.10, with updated SolidCraft, Mitcad,
-PythonSCAD and build123d pins in versions.env. Remove CADCraft from the
-reference role as requested. Preserve CadQuery, pyBOSL2, base images and
-remaining archive verification; retain existing engine smokes and require
-CADCraft absence. Confirm no affected consumer requires the removed CLI.
+Issue #44: qualify runtime v0.3.11 with the SolidCraft upgrade specified in
+versions.env. Preserve all other pins, archive checksum verification, role
+boundaries and existing smoke tests. Upstream tag commit:
+`c8cf30aafdb524964e11f46a48bc2ccd4009da0f`.
 
-Release gates (record evidence in #42):
+The upstream performance improvements avoid repeated geometry validation
+following fillets, shells and offsets. Compare representative Forge DEV
+qualification timings as diagnostics, not a hard wall-clock release gate.
+
+Release gates (record evidence in #44):
 
 1. Green PR build for the exact head; authorized merge.
 2. Green main edge build for the exact merge commit.
 3. Qualify affected Forge and CAD consumers against the exact candidate,
-   including existing relevant native model and sheet-metal regressions and
-   Mitcad geometry smokes, and PythonSCAD/build123d reference comparisons. Recheck Forge #73 behavior; do not assume it is fixed.
+   including native model and sheet-metal regressions, fillet followed by
+   hole/pocket/chamfer, and current Forge DEV qualification. Recheck Forge #73
+   behavior; do not assume it is fixed.
 4. Request immutable release of that verified main commit.
 5. Confirm tagged Build, GitHub Release and all three role images.
 
