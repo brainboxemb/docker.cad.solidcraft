@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.12
+
+### Changed
+
+- Upgrade SolidCraft to 0.56.0 and Mitcad to 0.82.0.
+- Pin the upstream Mitcad x86_64 AppImage SHA-256 and retain SolidCraft archive checksum validation.
+- Preserve reference engine pins, role boundaries and runtime smoke tests.
+
 ## v0.3.11
 
 ### Changed
