@@ -87,25 +87,79 @@ JSON
 solidcraft-cli run "$dimensioned_slot_smoke" --quiet
 rm -f "$dimensioned_slot_smoke"
 
-plain_point_smoke="$(mktemp --suffix=.json)"
-cat >"$plain_point_smoke" <<'JSON'
+# SolidCraft 0.61.0 implements parameter-driven Slot coordinates (upstream #30039).
+expression_point_smoke="$(mktemp --suffix=.json)"
+expression_point_results="$(mktemp --suffix=.json)"
+cat >"$expression_point_smoke" <<'JSON'
 {"commands":[
 {"command":"parameters.add","params":{"name":"slot_x","expression":"30 mm"}},
-{"command":"sketch.create","params":{"plane":"XY","name":"PlainPointBoundary"}},
+{"command":"parameters.add","params":{"name":"slot_w","expression":"6 mm"}},
+{"command":"sketch.create","params":{"plane":"XY","name":"ExpressionPointSlot"}},
 {"command":"sketch.slot.center_to_center","params":{
-  "p0":[0,0],
+  "p0":["-slot_x",0],
   "p1":["slot_x",0],
+  "width":"slot_w"
+}},
+{"command":"sketch.inspect","params":{}},
+{"command":"parameters.change","params":{"name":"slot_x","expression":"45 mm"}},
+{"command":"sketch.inspect","params":{}},
+{"command":"sketch.finish","params":{}}
+]}
+JSON
+solidcraft-cli run "$expression_point_smoke" \
+    --results --json-out "$expression_point_results" --quiet
+python - "$expression_point_results" <<'PY'
+import json
+import math
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    result = json.load(handle)
+
+rows = result.get("results", result) if isinstance(result, dict) else result
+for sketch, distance in ((rows[4], 30.0), (rows[6], 45.0)):
+    assert sketch["dof"] == 0, sketch
+    assert not sketch["failing"], sketch
+    for expression, expected in (("-slot_x", -distance), ("slot_x", distance)):
+        matching = [
+            point for point in sketch["points"]
+            if point.get("fixed_by", {}).get("x") == expression
+        ]
+        assert len(matching) == 1, (expression, matching)
+        point = matching[0]
+        assert point["fixed"], point
+        assert math.isclose(point["at"][0], expected, abs_tol=1e-6), point
+        assert math.isclose(point["at"][1], 0.0, abs_tol=1e-6), point
+    print(f"Expression-driven Slot: cap centres at +/-{distance:g} mm, dof 0")
+PY
+rm -f "$expression_point_smoke" "$expression_point_results"
+
+# Invalid parameter expressions must still be rejected.
+invalid_point_smoke="$(mktemp --suffix=.json)"
+invalid_point_log="$(mktemp)"
+cat >"$invalid_point_smoke" <<'JSON'
+{"commands":[
+{"command":"sketch.create","params":{"plane":"XY","name":"InvalidPointSlot"}},
+{"command":"sketch.slot.center_to_center","params":{
+  "p0":["-undefined_slot_coordinate/4",0],
+  "p1":[30,0],
   "width":6
 }},
 {"command":"sketch.finish","params":{}}
 ]}
 JSON
-if solidcraft-cli run "$plain_point_smoke" --quiet >/dev/null 2>&1; then
-    echo "unexpected expression-valued direct Slot point accepted" >&2
-    rm -f "$plain_point_smoke"
+if solidcraft-cli run "$invalid_point_smoke" --quiet >"$invalid_point_log" 2>&1; then
+    echo "unexpected undefined expression-valued Slot point accepted" >&2
+    rm -f "$invalid_point_smoke" "$invalid_point_log"
     exit 1
 fi
-rm -f "$plain_point_smoke"
+if ! grep -F 'undefined_slot_coordinate' "$invalid_point_log"; then
+    cat "$invalid_point_log" >&2
+    echo "expected an error identifying the undefined Slot coordinate parameter" >&2
+    rm -f "$invalid_point_smoke" "$invalid_point_log"
+    exit 1
+fi
+rm -f "$invalid_point_smoke" "$invalid_point_log"
 
 component_create_script="$(mktemp --suffix=.json)"
 component_create_results="$(mktemp --suffix=.json)"
