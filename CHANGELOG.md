@@ -4,7 +4,8 @@
 
 ### Changed
 
-- Upgrade SolidCraft to 0.61.0, including upstream performance improvements.
+- Upgrade SolidCraft to 0.61.0, including upstream assembly, pattern and STEP export performance improvements.
+- Upgrade Mitcad to 0.86.0 and pin the upstream Linux x86_64 AppImage SHA-256.
 - Preserve archive checksum validation, reference engine pins, role boundaries and runtime smoke tests.
 
 ## v0.3.13
