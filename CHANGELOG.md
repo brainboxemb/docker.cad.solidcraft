@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.14
+
+### Changed
+
+- Upgrade SolidCraft to 0.61.0, including upstream performance improvements.
+- Preserve archive checksum validation, reference engine pins, role boundaries and runtime smoke tests.
+
 ## v0.3.13
 
 ### Changed
