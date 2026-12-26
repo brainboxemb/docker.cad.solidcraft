@@ -2,20 +2,18 @@
 
 ## Current released state
 
-Runtime **v0.3.11** is the latest immutable published runtime, released
-2026-12-03 at commit `0dd29d51b3719b00087893c3c183ed1771c134ea`.
-[Release](https://github.com/brainboxemb/docker.cad.solidcraft/releases/tag/v0.3.11),
-[main Build 47071836883](https://github.com/brainboxemb/docker.cad.solidcraft/actions/runs/47071836883)
-and [tagged Build 47074528517](https://github.com/brainboxemb/docker.cad.solidcraft/actions/runs/47074528517)
-are verified. Issue #44 is closed. All three role images passed build and
-post-pull smoke tests. Use versions.env at the release tag for exact pins.
+Runtime v0.3.15 (SolidCraft 0.73.0) is published. The immutable
+[release](https://github.com/brainboxemb/docker.cad.solidcraft/releases/tag/v0.3.15)
+and [tagged Build](https://github.com/brainboxemb/docker.cad.solidcraft/actions/runs/51953352026)
+are verified; all three role builds and clean-pull smoke tests passed.
+Use versions.env at the release tag for exact dependency pins.
 
-Released Forge v0.30.1 candidate qualification (Forge #1040,
-run 47072715701) passed 334/335 stages, including all 203 geometry stages.
-The sole native slot-family saved-design volume difference is unchanged from
-v0.3.10 (0.106677 mm³ vs 0.02 mm³ tolerance). The maintainer explicitly
-accepted this known finding for v0.3.11 publication; Forge #1038 remains open.
-Do not relax tolerances or treat the finding as fixed.
+The catalog's existing SCPF v0.27.0 compiler passed all 43 model variants
+and 144 module tests after the bracket and rail corrections. The strict
+SCPF v0.30.3 candidate passed 334/335 CAD stages; the one known Slot Family
+saved-design deviation remains +0.106676 mm³ against the 0.02 mm³ target.
+Publication was explicitly requested after disclosure of that finding.
+See #55 and canonical SCPF #1038; the finding is not fixed.
 
 ## Current role boundary
 
@@ -27,10 +25,8 @@ Do not relax tolerances or treat the finding as fixed.
 ## Current work
 
 No runtime release is pending. Consumers adopt immutable tags explicitly.
-Compare representative Forge DEV qualification timings when adopting v0.3.11;
-the upstream performance improvements are a motivation, not a proven
-end-to-end speedup or a hard timing gate. PR #28 remains separate historical
-smoke-hardening work.
+SCPF maintenance adoption, independent reference publication and catalog
+compiler compatibility are tracked in their owning repositories.
 
 Keep existing tags immutable. Future upgrades must follow the release gates
 in the agent and user manuals, including exact-head PR and main/edge builds,
