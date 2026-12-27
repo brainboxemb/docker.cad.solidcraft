@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.16
+
+### Changed
+
+- Upgrade SolidCraft to 0.74.0 for candidate qualification.
+- Preserve all other dependency pins, role boundaries and runtime smoke tests.
+
 ## v0.3.15
 
 ### Changed
