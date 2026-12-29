@@ -1,36 +1,48 @@
-# docker.cad.solidcraft
+# CAD Docker runtimes
 
-Reusable released Docker runtimes for CAD verification.
+Build and publish reusable Linux containers for CAD model generation and verification. Each image contains one CAD toolchain; project code, models and the separately released verification library are supplied by the consumer.
 
-Starting with v0.3.7, one repository release publishes three immutable role
-images:
+## Available images
 
-```text
-ghcr.io/brainboxemb/cad-solidcraft:<version>
-ghcr.io/brainboxemb/cad-reference:<version>
-ghcr.io/brainboxemb/cad-mitcad:<version>
+| Image (GHCR) | Contents | Use |
+| --- | --- | --- |
+| `ghcr.io/brainboxemb/cad-solidcraft` | SolidCraft CLI, Python, Pillow, PyYAML | Build and render SolidCraft models |
+| `ghcr.io/brainboxemb/cad-reference` | PythonSCAD, pyBOSL2, CadQuery, build123d, Pillow, trimesh, scipy, matplotlib, PyYAML | Independent geometry checks |
+| `ghcr.io/brainboxemb/cad-mitcad` | Mitcad CLI/MCP, Python, PyYAML | Headless Mitcad execution |
+
+A single repository release publishes all three images with the same tag. The tag is the **Docker runtime version**, not the CAD engine version. Use a published `vX.Y.Z` tag for repeatable builds; `edge` is a moving development tag.
+
+See [RELEASES.md](RELEASES.md) for the exact engine versions in each published release and [GitHub Releases](https://github.com/brainboxemb/docker.cad.solidcraft/releases) for available tags. The current build inputs are in [versions.env](versions.env).
+
+## Quick start
+
+For example, pull and inspect release v0.3.20:
+
+```sh
+docker pull ghcr.io/brainboxemb/cad-solidcraft:v0.3.20
+docker run --rm ghcr.io/brainboxemb/cad-solidcraft:v0.3.20
+docker run --rm ghcr.io/brainboxemb/cad-solidcraft:v0.3.20 solidcraft-cli --version
+docker run --rm ghcr.io/brainboxemb/cad-reference:v0.3.20
+docker run --rm ghcr.io/brainboxemb/cad-mitcad:v0.3.20 mitcad-cli --help
 ```
 
-`cad-solidcraft` is the lightweight SolidCraft model/visual verification
-runtime. It deliberately excludes the trimesh/scipy/matplotlib geometry stack.
-`cad-reference` contains that geometry stack together with the independent
-PythonSCAD, pyBOSL2, CadQuery and build123d reference engines.
-CADCraft is no longer included starting with v0.3.10.
-`cad-mitcad` is an isolated native Mitcad runtime for explicitly selected
-experimental consumers; it does not contain SolidCraft or the reference-engine
-stack.
+## Repository layout
 
-All images in one release use the same SemVer tag. Current `main` may publish
-`:edge` for pre-release validation.
+| Path | Purpose |
+| --- | --- |
+| `Dockerfile` | Three image targets and the shared Python base |
+| `versions.env` | Engine, base-image and dependency versions |
+| `runtime/bin/` | Commands installed in the images |
+| `tests/integration/` | Tests run against real installed CAD engines |
+| `scripts/` | Local build and release utilities |
+| `.github/workflows/` | CI build, test and release workflows |
 
-v0.2.0 through v0.3.6 remain immutable two-role releases. The legacy monolithic
-`cad-solidcraft:v0.1.0` also remains immutable and usable.
+## Documentation
 
-Version pins live in `versions.env`. See `docs/requirements.md`,
-`docs/design.md` and `docs/plan.md`.
+- [User manual](docs/user_manual.md): pull, use, build, test and release images.
+- [Design](docs/design.md): image contents, dependencies, tests and CI.
+- [Agent manual](docs/agent_manual.md): development and review procedure.
+- [Requirements](docs/requirements.md): supported behavior and release rules.
+- [Changelog](CHANGELOG.md): changes by release.
 
-## Manuals
-
-- [User manual](docs/user_manual.md)
-- [Agent manual](docs/agent_manual.md)
-- [Agent handoff](docs/handoff.md)
+Track new work and unresolved problems in [GitHub Issues](https://github.com/brainboxemb/docker.cad.solidcraft/issues).

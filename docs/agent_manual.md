@@ -1,15 +1,36 @@
 # Agent manual
 
-Read AGENTS.md, user_manual.md and plan.md first. Use handoff.md as the entry point.
+## Changes
 
-## Pull requests and merge
+- Read the issue, README, design and requirements. Confirm the scope and current
+  released version before editing.
+- Use an issue branch and PR against main. Keep version pins in versions.env.
+- Prefer the current stable upstream CAD engine when upgrading; record the
+  upstream tag, asset and checksum. Older versions require a documented,
+  reproducible incompatibility.
+- Preserve public image names, commands, role boundaries and existing test
+  coverage. Do not silently relax tolerances or skip checks.
+- Keep Python 3.12 code PEP 8 compliant, with typed interfaces and concise
+  docstrings explaining inputs, results and errors. Keep test fixtures separate
+  from source. Use clear CI step names and explain non-obvious commands.
+- Update the changelog and relevant manuals when behavior changes. Keep
+  temporary work and qualification results in the issue rather than a plan
+  or handoff file.
 
-- Work on an issue branch and open a PR against main. Keep changes scoped.
-- Read live PR metadata, required checks and reviews for the exact latest head SHA. Resolve conflicts or failures before merging.
-- Use the GitHub merge API with the expected head SHA and a repository-permitted merge method, or the GitHub UI. Do not assume a `/merge` comment is supported: the repository has no local merge-command workflow. If policy or permissions prevent the API merge, report the exact blocker; never bypass protection.
-- Confirm merged=true and record the actual merge commit SHA. Check main edge build for that exact SHA.
-- Follow the consumer qualification and release gates in the user manual and plan. Dispatch the release only for the verified commit. Confirm the tagged build and publication; never reuse tags.
+## Verification and release
 
-## Documentation
+Run local checks where available and inspect exact-head CI results for every
+role. Resolve failures and review comments before merging. Use the permitted
+GitHub merge method with the expected head SHA; this repository does not
+implement a /merge command.
 
-Keep user_manual.md for operator procedures, this file for agent execution, plan.md for current qualification work, handoff.md for resumption, and CHANGELOG.md for history. Avoid duplicating pins. Report verified results separately from pending work.
+Verify main/edge and affected consumers before requesting an immutable release.
+Follow the [user manual](user_manual.md) for the release procedure.
+Confirm the final tagged build and publication; update the release overview from
+the exact tag. Never overwrite an existing release or update downstream pins
+without authorization.
+
+For an authorized upgrade, continue through the requested gates as far as
+possible. Record exact run links, failures and remaining work in the issue.
+Distinguish a built candidate from a published release and do not claim tests
+have passed without evidence.
