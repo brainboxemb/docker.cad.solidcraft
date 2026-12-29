@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.19
+
+### Changed
+
+- Upgrade SolidCraft to 0.77.0. Mitcad and the reference engines remain unchanged.
+
 ## v0.3.18
 
 ### Changed
