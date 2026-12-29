@@ -1,0 +1,58 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "slot_x",
+        "expression": "30 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "slot_w",
+        "expression": "6 mm"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "ExpressionPointSlot"
+      }
+    },
+    {
+      "command": "sketch.slot.center_to_center",
+      "params": {
+        "p0": [
+          "-slot_x",
+          0
+        ],
+        "p1": [
+          "slot_x",
+          0
+        ],
+        "width": "slot_w"
+      }
+    },
+    {
+      "command": "sketch.inspect",
+      "params": {}
+    },
+    {
+      "command": "parameters.change",
+      "params": {
+        "name": "slot_x",
+        "expression": "45 mm"
+      }
+    },
+    {
+      "command": "sketch.inspect",
+      "params": {}
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    }
+  ]
+}

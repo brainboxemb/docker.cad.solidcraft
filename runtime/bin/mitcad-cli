@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
 set -eu
+# Run the extracted AppImage CLI without a display server.
 export QT_QPA_PLATFORM=offscreen
 exec /opt/mitcad/AppRun cli "$@"

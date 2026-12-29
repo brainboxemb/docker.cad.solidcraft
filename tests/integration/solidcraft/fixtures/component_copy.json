@@ -1,0 +1,10 @@
+{
+  "commands": [
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "component": "BossedPanel"
+      }
+    }
+  ]
+}

@@ -1,122 +1,66 @@
-# SolidCraft CAD runtime design
+# Design
 
-## Repository boundary
+## Purpose
 
-```text
-docker.cad.solidcraft
-  -> cad-solidcraft:vX.Y.Z
-  -> cad-reference:vX.Y.Z
-  -> cad-mitcad:vX.Y.Z
+This repository supplies Docker images containing CAD engines and their runtime
+dependencies. Consumers supply their models and verification library separately.
+Updating a model or the verification library does not require rebuilding an
+engine image.
 
-consumer CI
-  -> selects one immutable runtime image
-  -> supplies exact verification wheel separately
-```
+## Image construction
 
-Docker owns CAD engines and stable runtime dependencies. It does not own the
-verification-library version.
+One multi-stage Dockerfile shares the Python base without publishing a fourth
+image.
 
-## Role layout
+| Target | Base | Installed software |
+| --- | --- | --- |
+| common (internal) | Pinned Python 3.12 slim Bookworm | System libraries, PyYAML |
+| solidcraft | common | SolidCraft Linux x86_64 archive, Pillow |
+| reference | common | PythonSCAD, pyBOSL2, CadQuery, build123d, Pillow, trimesh, scipy, matplotlib |
+| mitcad | Pinned Ubuntu 24.04 | Mitcad Linux x86_64 AppImage, Python 3.12, PyYAML, Qt/runtime libraries |
 
-```text
-python base
-   |
-   v
-python base (Bookworm)                         pinned Ubuntu 24.04 base
-   |                                                     |
-   v                                                     v
-common                                                mitcad
-shared system libraries                              Mitcad AppImage
-PyYAML                                               Python 3.12
-   |                                                 headless CLI wrapper
-   +-------------------------+
-   |                         |
-   v                         v
-solidcraft                reference
-Pillow                    Pillow
-SolidCraft                trimesh
-                          scipy
-                          matplotlib
-                          PythonSCAD
-                          pyBOSL2
-                          CadQuery
-                          build123d
-```
+SolidCraft checks its archive against the upstream SHA256SUMS file. Mitcad checks
+its AppImage against the SHA-256 in versions.env and extracts it once during the
+build. The CLI wrapper starts the extracted program with offscreen Qt settings.
+Ubuntu is needed for the newer native Mitcad ABI. build123d uses its own virtual
+environment to avoid dependency conflicts with CadQuery.
 
-No runtime role contains `cad_verification`.
+Each image exposes CAD_RUNTIME_VERSION, CAD_RUNTIME_ROLE and its engine version
+variables. Its default command prints those versions. No image installs
+cad_verification; CADCraft is no longer included.
 
-CADCraft is not included in any runtime role. Mitcad deliberately uses its own pinned Ubuntu 24.04
-base because the v0.70.0 AppImage requires a newer glibc/libstdc++ ABI than the
-Bookworm base shared by the other roles. It is exposed through a small `mitcad-cli` wrapper that sets
-`QT_QPA_PLATFORM=offscreen` before entering the CLI. The build extracts the
-AppImage to `/opt/mitcad` and does not keep the AppImage itself, so the image holds
-Mitcad once and starting it extracts nothing. Consumer repositories provide engine-specific source/command
-data but do not download, pin or install these executables themselves.
+## Source layout and tests
 
-## Consumer verification injection
+The runtime/bin directory contains the commands installed into the image.
+The tests/integration directory contains the corresponding tests and their
+fixtures. Each public test-cad-*-runtime command runs its role's integration
+suite. The Dockerfile runs the suite during construction; CI runs it again
+against the finished image, including a registry pull for published images.
 
-The verification package travels through the CI dependency graph:
+| Suite | Coverage |
+| --- | --- |
+| SolidCraft | CLI version, required commands, dependency isolation, native Slot width and length, expression-driven coordinates and invalid expressions, copied/rotated component rendering |
+| Reference | Import and version checks, isolated build123d interpreter, dependency isolation |
+| Mitcad | CLI version, extracted installation, dependency isolation, MCP initialization and command reference |
 
-```text
-released lib.py.cad.verification
-  -> tested wheel
-  -> one CAD-CI dependency output
-       |
-       +--> model verification container
-       |      + Forge wheel
-       |
-       +--> reference verification container
-```
+The component rendering test requires two substantial visible objects and rejects
+detached source/tool geometry. The suite does not replace consumer-specific model
+qualification.
 
-The container receives the wheel read-only and adds it to `PYTHONPATH`.
+## CI
 
-A new verification-library release therefore changes only the consumer
-dependency pin. It does not invalidate/rebuild the CAD runtime image.
+| Workflow | Trigger | Result |
+| --- | --- | --- |
+| build.yml | Runtime PR | Builds and tests all three roles locally on the runner; no push |
+| build.yml | Runtime change on main | Builds all roles, pushes edge and SHA tags, pulls and tests them |
+| build.yml | Version tag or manual dispatch | Builds the selected ref; a version tag publishes the matching version and SHA tags |
+| release.yml | Explicit version and commit request | Validates the request, creates the version tag, dispatches Build on that tag |
 
-Model-local `verification/verify.py` stays source-mounted and can change with
-the model without any package or runtime rebuild.
+The Build workflow publishes the GitHub Release only after all three role jobs
+pass. It checks that a version tag matches RUNTIME_VERSION. Release accepts an
+exact commit SHA and rejects an existing Git tag. Prior PR, main/edge and
+consumer qualification are operator release gates; they must be verified before
+requesting a tag.
 
-## Runtime metadata
-
-Images expose:
-
-- `CAD_RUNTIME_VERSION`;
-- `CAD_RUNTIME_ROLE`;
-- role-owned engine versions.
-
-There is intentionally no `CAD_VERIFICATION_VERSION` image metadata.
-
-## Smoke boundary
-
-Docker smoke tests prove runtime composition plus narrow engine contracts that
-justify a runtime-version upgrade. They require `cad_verification` to be
-absent.
-
-For SolidCraft upgrades, the smoke proves the exact CLI version and the narrow
-native contracts that justify consumer compatibility. A runtime defect that is
-visible in the SolidCraft snapshot renderer may be qualified directly in this
-owner layer when it can be expressed without consumer code. Forge #753 uses
-that boundary: the owner smoke replays one reusable Box + joined Cylinder,
-copies/rotates two occurrences, renders with a transparent background and
-requires exactly two substantial disconnected foreground islands. A stale
-definition/tool Cylinder therefore fails the runtime smoke even when body
-measurements remain correct.
-
-The current Slot contract
-set includes the upstream #15857 shape (one model parameter drives native Slot
-width), the straight-Slot dimensioned length path, and the numeric-only direct
-Slot-point boundary. These are engine/runtime smokes, not model-specific Forge
-verification.
-
-The owner repository qualifies the current stable upstream release first.
-Consumer repositories may only derive version-pinned reference documentation
-from that qualified immutable runtime; a hand-authored migration note is not a
-runtime command snapshot.
-
-Consumer integration tests prove that a separately supplied released
-verification wheel works with the selected runtime image.
-
-## Release model
-
-One runtime SemVer release publishes all role images from one exact tested
-commit. Runtime releases are independent from verification-library releases.
+See the [user manual](user_manual.md) for commands. No GitHub Actions Docker layer
+cache is used. Published images are the reusable build artifacts.

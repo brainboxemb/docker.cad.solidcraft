@@ -1,0 +1,42 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "slot_len",
+        "expression": "30 mm"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "DimensionedSlotSmoke"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.slot.center_to_center",
+        "params": {
+          "p0": [
+            0,
+            0
+          ],
+          "p1": [
+            20,
+            0
+          ],
+          "width": 6
+        },
+        "dimensions": {
+          "length": "slot_len"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    }
+  ]
+}

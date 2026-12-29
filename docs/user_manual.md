@@ -1,41 +1,66 @@
-# CAD runtime user manual
+# User manual
 
-## Choose a runtime
+## Use a released image
 
-Use one role per job. Select an immutable published vX.Y.Z tag from the repository Releases page; use edge only for candidate qualification.
-
-| Image | Purpose |
-| --- | --- |
-| ghcr.io/brainboxemb/cad-solidcraft | SolidCraft model and visual verification |
-| ghcr.io/brainboxemb/cad-reference | Independent CAD engines and geometry verification |
-| ghcr.io/brainboxemb/cad-mitcad | Headless native Mitcad CLI |
-
-## Pull and inspect
-
-Replace vX.Y.Z with the published release selected by your consumer.
+Choose one role from the [README](../README.md) and one published tag from
+[RELEASES.md](../RELEASES.md). Use edge only for candidate testing.
 
 ```sh
-docker pull ghcr.io/brainboxemb/cad-solidcraft:vX.Y.Z
-docker run --rm --entrypoint env ghcr.io/brainboxemb/cad-solidcraft:vX.Y.Z
-docker run --rm --entrypoint solidcraft ghcr.io/brainboxemb/cad-solidcraft:vX.Y.Z --version
-docker run --rm --entrypoint mitcad-cli ghcr.io/brainboxemb/cad-mitcad:vX.Y.Z --help
+docker run --rm ghcr.io/brainboxemb/cad-solidcraft:v0.3.20
+docker run --rm -v "$PWD:/work" -w /work \
+  ghcr.io/brainboxemb/cad-solidcraft:v0.3.20 solidcraft-cli --help
+docker run --rm ghcr.io/brainboxemb/cad-mitcad:v0.3.20 mitcad-cli --help
+docker run --rm ghcr.io/brainboxemb/cad-reference:v0.3.20 \
+  /opt/build123d/bin/python -c 'import build123d; import importlib.metadata; print(importlib.metadata.version("build123d"))'
 ```
 
-Mount model inputs and output directories explicitly. Supply the released verification wheel separately through consumer CAD-CI; it is not embedded in any image.
+Mount inputs and output directories explicitly. Supply the released verification
+wheel separately through consumer CAD-CI; it is not included in the images.
 
-## Upgrade and release
+## Build and test locally
 
-1. Open an issue and branch; update engine pins and runtime version in versions.env. Obtain upstream checksums for changed archives.
-2. Update CHANGELOG.md and open a PR. Require all runtime role smoke tests to pass.
-3. In the GitHub PR, check that the latest commit has passed required checks, reviews are satisfied and there are no conflicts. Use the enabled GitHub Merge pull request control (or the permitted squash option if repository settings require it). Confirm the merge. Verify the exact main commit and its edge build. A `/merge` comment is not a documented merge mechanism in this repository.
-4. Qualify affected consumers against the exact candidate before immutable publication; record evidence in the issue.
-5. Dispatch Release with version and release_sha, or use the documented release-request/vX.Y.Z/<sha> branch mechanism. The release workflow tags the exact commit and dispatches Build.
-6. Verify tagged Build success, GitHub Release and all three published images. Consumers adopt explicitly.
+Run from the repository root on Linux or WSL with Docker Buildx and Bash.
+The build script reads versions.env and passes the same arguments as CI.
 
-Never reuse an immutable release tag. Do not bypass checks or disable checksum verification.
+```sh
+./scripts/build.sh solidcraft cad-solidcraft:local
+./scripts/build.sh reference cad-reference:local
+./scripts/build.sh mitcad cad-mitcad:local
+
+docker run --rm cad-solidcraft:local test-cad-solidcraft-runtime
+docker run --rm cad-reference:local test-cad-reference-runtime
+docker run --rm cad-mitcad:local test-cad-mitcad-runtime
+```
+
+All three builds target Linux x86_64. A failed download, checksum, install or
+integration test fails the build.
+
+## Publish a new version
+
+1. Update versions.env and CHANGELOG.md in a PR. Verify the upstream release
+   and checksums when changing engines.
+2. Require all three image tests on the exact PR head. Merge only after review.
+3. Verify the main commit and its edge build. Qualify affected consumers against
+   that exact candidate; record results in the issue.
+4. Dispatch Release with the declared version and exact qualified main SHA.
+
+```sh
+gh workflow run release.yml --ref main \
+  -f version=vX.Y.Z -f release_sha=<40-character-commit-sha>
+```
+
+Alternatively, the repository owner can create a
+release-request/vX.Y.Z/<40-character-sha> branch. The workflow validates the
+request, tags the commit and dispatches Build; it then removes the request branch.
+
+5. Confirm the tagged Build, GitHub Release and all three published images.
+   Consumers adopt the new immutable tag explicitly.
+
+Never reuse an existing release tag. If a release fails after the tag is created,
+inspect the exact run and registry state before taking recovery action.
 
 ## Troubleshooting
 
-Inspect Actions jobs for the exact commit. For checksum errors verify upstream asset identity; for CLI errors inspect the role smoke. For a stalled merge inspect PR checks, reviews and repository rules before selecting an authorized merge mechanism. A green PR build alone is not proof of publication.
-
-See [design](design.md), [plan](plan.md) and [handoff](handoff.md).
+Read the failing role job in GitHub Actions. Check upstream asset names and
+checksums for download failures, and the named integration test for runtime
+failures. A green PR does not prove that an image was published.

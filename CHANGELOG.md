@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Separate installed runtime commands, Python integration tests and JSON fixtures.
+- Share local and CI build arguments; include component versions in release notes.
+- Clarify image contents, release history and build/test procedures.
+- Keep existing engine pins, image names and runtime commands unchanged.
+
 ## v0.3.20
 
 ### Changed

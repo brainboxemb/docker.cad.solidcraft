@@ -10,6 +10,9 @@ on:
       - 'Dockerfile'
       - 'versions.env'
       - 'scripts/**'
+      - 'runtime/**'
+      - 'tests/**'
+      - '.github/workflows/release.yml'
       - '.dockerignore'
       - '.github/workflows/build.yml'
   pull_request:
@@ -17,22 +20,28 @@ on:
       - 'Dockerfile'
       - 'versions.env'
       - 'scripts/**'
+      - 'runtime/**'
+      - 'tests/**'
+      - '.github/workflows/release.yml'
       - '.dockerignore'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
+# Cancel obsolete candidate builds, but never interrupt a tagged release.
 concurrency:
   group: cad-runtime-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    permissions:
+      contents: read
+      packages: write
     strategy:
       fail-fast: false
       matrix:
@@ -54,38 +63,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Load versions
+      - name: Read build arguments and validate release version
         id: versions
         shell: bash
         run: |
-          set -a
+          set -euo pipefail
           source versions.env
-          set +a
 
-          echo "runtime=${RUNTIME_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "python_image=${PYTHON_IMAGE}" >> "$GITHUB_OUTPUT"
-          echo "solidcraft=${SOLIDCRAFT_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "mitcad_image=${MITCAD_IMAGE}" >> "$GITHUB_OUTPUT"
-          echo "mitcad=${MITCAD_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "mitcad_arch=${MITCAD_ARCH}" >> "$GITHUB_OUTPUT"
-          echo "mitcad_sha256=${MITCAD_APPIMAGE_SHA256}" >> "$GITHUB_OUTPUT"
-          echo "pythonscad=${PYTHONSCAD_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "pybosl2_commit=${PYBOSL2_COMMIT}" >> "$GITHUB_OUTPUT"
-          echo "cadquery=${CADQUERY_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "build123d=${BUILD123D_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "pyyaml=${PYYAML_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "pillow_spec=${PILLOW_SPEC}" >> "$GITHUB_OUTPUT"
-          echo "trimesh_spec=${TRIMESH_SPEC}" >> "$GITHUB_OUTPUT"
-          echo "scipy_spec=${SCIPY_SPEC}" >> "$GITHUB_OUTPUT"
-          echo "matplotlib_spec=${MATPLOTLIB_SPEC}" >> "$GITHUB_OUTPUT"
-
-          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            expected="v${RUNTIME_VERSION}"
-            if [[ "${GITHUB_REF_NAME}" != "${expected}" ]]; then
-              echo "ERROR: tag ${GITHUB_REF_NAME} does not match versions.env ${expected}" >&2
-              exit 1
-            fi
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$RUNTIME_VERSION" ]]; then
+            echo "ERROR: tag $GITHUB_REF_NAME does not match v$RUNTIME_VERSION" >&2
+            exit 1
           fi
+
+          # Local builds use the same argument generator.
+          args="$(./scripts/build.sh --args)"
+          {
+            echo 'build_args<<EOF'
+            printf '%s\n' "$args"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check Python source and shell syntax
+        run: |
+          python3 -m compileall -q tests/integration
+          for script in scripts/*.sh; do bash -n "$script"; done
+          ./scripts/release-notes.sh "v$(sed -n 's/^RUNTIME_VERSION=//p' versions.env)" >/dev/null
+          for script in runtime/bin/*; do sh -n "$script"; done
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -114,28 +117,13 @@ jobs:
           context: .
           file: Dockerfile
           target: ${{ matrix.target }}
+          platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
           load: ${{ github.event_name == 'pull_request' }}
           provenance: false
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: |
-            PYTHON_IMAGE=${{ steps.versions.outputs.python_image }}
-            RUNTIME_VERSION=${{ steps.versions.outputs.runtime }}
-            SOLIDCRAFT_VERSION=${{ steps.versions.outputs.solidcraft }}
-            MITCAD_IMAGE=${{ steps.versions.outputs.mitcad_image }}
-            MITCAD_VERSION=${{ steps.versions.outputs.mitcad }}
-            MITCAD_ARCH=${{ steps.versions.outputs.mitcad_arch }}
-            MITCAD_APPIMAGE_SHA256=${{ steps.versions.outputs.mitcad_sha256 }}
-            PYTHONSCAD_VERSION=${{ steps.versions.outputs.pythonscad }}
-            PYBOSL2_COMMIT=${{ steps.versions.outputs.pybosl2_commit }}
-            CADQUERY_VERSION=${{ steps.versions.outputs.cadquery }}
-            BUILD123D_VERSION=${{ steps.versions.outputs.build123d }}
-            PYYAML_VERSION=${{ steps.versions.outputs.pyyaml }}
-            PILLOW_SPEC=${{ steps.versions.outputs.pillow_spec }}
-            TRIMESH_SPEC=${{ steps.versions.outputs.trimesh_spec }}
-            SCIPY_SPEC=${{ steps.versions.outputs.scipy_spec }}
-            MATPLOTLIB_SPEC=${{ steps.versions.outputs.matplotlib_spec }}
+          build-args: ${{ steps.versions.outputs.build_args }}
 
       - name: Smoke test runtime
         shell: bash
@@ -146,6 +134,7 @@ jobs:
         run: |
           set -euo pipefail
           IMAGE="$(printf '%s\n' "$IMAGE_TAGS" | head -n1)"
+          # PRs test the loaded image. Published builds test a registry pull.
           echo "Testing ${IMAGE}"
 
           if [[ "$EVENT_NAME" != "pull_request" ]]; then
@@ -163,8 +152,13 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
 
     steps:
+      - name: Checkout the exact release tag
+        uses: actions/checkout@v4
+
       - name: Publish GitHub Release
         shell: bash
         env:
@@ -173,17 +167,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          cat > release-notes.md <<EOF
-          CAD runtime release ${VERSION}
-
-          Immutable images:
-          - ghcr.io/${GITHUB_REPOSITORY_OWNER}/cad-solidcraft:${VERSION}
-          - ghcr.io/${GITHUB_REPOSITORY_OWNER}/cad-reference:${VERSION}
-          - ghcr.io/${GITHUB_REPOSITORY_OWNER}/cad-mitcad:${VERSION}
-
-          All role images were built and smoke-tested from the matching
-          immutable repository tag.
-          EOF
+          ./scripts/release-notes.sh "$VERSION" > release-notes.md
 
           if gh release view "${VERSION}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release edit "${VERSION}" \

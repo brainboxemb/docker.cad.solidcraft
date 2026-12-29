@@ -1,5 +1,9 @@
 .git
 .github
 docs
+AGENTS.md
 CHANGELOG.md
 README.md
+RELEASES.md
+**/__pycache__
+**/*.pyc
