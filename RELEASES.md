@@ -1,8 +1,9 @@
 # Released CAD runtime versions
 
-The table lists the engine versions from versions.env at each published tag.
-A dash means the engine or package was not included. All tags remain available
-independently of the current main branch.
+This table shows which CAD software versions are included in each published
+Docker release. The values come from versions.env at the corresponding Git tag.
+A dash means the software was not included. Click a release number to open
+its GitHub Release.
 
 | Runtime | SolidCraft | Mitcad | PythonSCAD | CadQuery | build123d | CADCraft | Verification |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -30,12 +31,12 @@ independently of the current main branch.
 | [v0.2.0](https://github.com/brainboxemb/docker.cad.solidcraft/releases/tag/v0.2.0) | 0.42.0 | — | 1.1.2 | 2.8.0 | 0.12.0 | — | 0.10.0 |
 | [v0.1.0](https://github.com/brainboxemb/docker.cad.solidcraft/releases/tag/v0.1.0) | 0.42.0 | — | 1.1.2 | 2.8.0 | 0.12.0 | 0.20.1 | 0.10.0 |
 
-All listed releases pin pyBOSL2 to commit
-`d4279910c12435ed7224b3406616e495db1c96ec`. For exact base image digests,
-checksums and Python dependency ranges, inspect versions.env at the linked tag.
-Dependency ranges are build constraints, not a fully locked package inventory.
+All listed releases use pyBOSL2 commit
+`d4279910c12435ed7224b3406616e495db1c96ec`. For the base image digests, download checksums and Python dependency ranges,
+see versions.env at the corresponding Git tag. A dependency range does not
+specify the exact version installed in a particular image.
 
-- v0.1.0: one monolithic cad-solidcraft image.
+- v0.1.0: one cad-solidcraft image containing all CAD software.
 - v0.2.0 through v0.3.6: cad-solidcraft and cad-reference.
 - v0.3.7 onward: cad-solidcraft, cad-reference and cad-mitcad.
 - v0.3.20 changes Mitcad packaging, not its engine version.

@@ -1,36 +1,50 @@
 # Agent manual
 
-## Changes
+## Make a change
 
-- Read the issue, README, design and requirements. Confirm the scope and current
-  released version before editing.
-- Use an issue branch and PR against main. Keep version pins in versions.env.
-- Prefer the current stable upstream CAD engine when upgrading; record the
-  upstream tag, asset and checksum. Older versions require a documented,
-  reproducible incompatibility.
-- Preserve public image names, commands, role boundaries and existing test
-  coverage. Do not silently relax tolerances or skip checks.
-- Keep Python 3.12 code PEP 8 compliant, with typed interfaces and concise
-  docstrings explaining inputs, results and errors. Keep test fixtures separate
-  from source. Use clear CI step names and explain non-obvious commands.
-- Update the changelog and relevant manuals when behavior changes. Keep
-  temporary work and qualification results in the issue rather than a plan
-  or handoff file.
+1. Read the issue and the [design](design.md) and
+   [requirements](requirements.md). Check the current release and the requested
+   changes.
+2. Create a branch for the issue. Open a pull request against main.
+3. Keep software versions in versions.env. For a CAD upgrade, record the
+   upstream release, commit, asset and checksum. If the current stable version
+   cannot be used, explain the reproducible problem in the issue.
+4. Keep public image names and commands working. Keep the existing tests and
+   download checks unless the user approves a change to the requirements.
+5. Update the documentation and changelog where needed.
 
-## Verification and release
+## Code and documentation
 
-Run local checks where available and inspect exact-head CI results for every
-role. Resolve failures and review comments before merging. Use the permitted
-GitHub merge method with the expected head SHA; this repository does not
-implement a /merge command.
+Write Python 3.12 code that follows PEP 8. Add type hints and docstrings that
+explain the inputs, return values and errors of functions. Use comments to
+explain why non-obvious code is needed, rather than repeat the code.
 
-Verify main/edge and affected consumers before requesting an immutable release.
-Follow the [user manual](user_manual.md) for the release procedure.
-Confirm the final tagged build and publication; update the release overview from
-the exact tag. Never overwrite an existing release or update downstream pins
-without authorization.
+Keep JSON test files separate from the Python tests. Give CI steps clear names.
+Use short, direct English sentences in the manuals. Explain what commands do
+and what files they read or produce.
 
-For an authorized upgrade, continue through the requested gates as far as
-possible. Record exact run links, failures and remaining work in the issue.
-Distinguish a built candidate from a published release and do not claim tests
-have passed without evidence.
+## Check and merge
+
+Run the available local checks. Inspect the GitHub Actions results for the
+latest PR commit. For changes affecting the images, all three builds and test
+suites must pass. Fix failures and address review comments before merging.
+Do not skip checks or increase test tolerances without approval.
+
+Use the repository's permitted merge method and check that the PR head has not
+changed since testing. This repository does not support a /merge comment.
+
+## Release
+
+Follow the [user manual](user_manual.md) for the release commands. Before
+requesting a version tag, check the build from main and test affected CAD
+projects against images from that commit.
+
+Check the final tagged build and the published images. Update RELEASES.md from
+versions.env at the released tag. Do not overwrite released tags or change
+versions in other repositories without approval.
+
+For an approved upgrade, complete the requested steps where possible rather than
+stopping at the PR. Record the exact commit, test run links, failures and any
+remaining work in the issue. Report whether an image was built, tested or
+published; these are separate steps. Do not report a passing test without
+checking its result.
