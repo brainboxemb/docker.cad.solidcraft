@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3.20
+
+### Changed
+
+- Store Mitcad extracted, and only once. The image held the AppImage and also a copy that
+  the smoke test extracted in `/tmp` during the build. Mitcad no longer unpacks itself when
+  it starts.
+- Remove `/opt/mitcad/Mitcad.AppImage`; use `mitcad-cli`. All version pins stay the same.
+
 ## v0.3.19
 
 ### Changed
