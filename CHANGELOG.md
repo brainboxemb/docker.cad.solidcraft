@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.18
+
+### Changed
+
+- Upgrade SolidCraft to 0.76.0 and Mitcad to 0.98.0 for candidate qualification.
+- Pin the upstream Mitcad Linux x86_64 AppImage SHA-256.
+- Preserve reference engine pins, archive verification, role boundaries and runtime smoke tests.
+
 ## v0.3.17
 
 ### Changed
