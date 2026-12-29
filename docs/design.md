@@ -48,8 +48,9 @@ No runtime role contains `cad_verification`.
 CADCraft is not included in any runtime role. Mitcad deliberately uses its own pinned Ubuntu 24.04
 base because the v0.70.0 AppImage requires a newer glibc/libstdc++ ABI than the
 Bookworm base shared by the other roles. It is exposed through a small `mitcad-cli` wrapper that sets
-`APPIMAGE_EXTRACT_AND_RUN=1` and `QT_QPA_PLATFORM=offscreen` before entering
-the AppImage CLI. Consumer repositories provide engine-specific source/command
+`QT_QPA_PLATFORM=offscreen` before entering the CLI. The build extracts the
+AppImage to `/opt/mitcad` and does not keep the AppImage itself, so the image holds
+Mitcad once and starting it extracts nothing. Consumer repositories provide engine-specific source/command
 data but do not download, pin or install these executables themselves.
 
 ## Consumer verification injection

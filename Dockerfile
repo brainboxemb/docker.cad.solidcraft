@@ -101,7 +101,6 @@ ENV DEBIAN_FRONTEND=noninteractive \
     CAD_MITCAD_RUNTIME_VERSION=${RUNTIME_VERSION} \
     MITCAD_VERSION=${MITCAD_VERSION} \
     MITCAD_ARCH=${MITCAD_ARCH} \
-    APPIMAGE_EXTRACT_AND_RUN=1 \
     QT_QPA_PLATFORM=offscreen \
     PATH=/opt/mitcad/bin:$PATH
 
@@ -147,11 +146,15 @@ RUN apt-get update \
 RUN set -eux; \
     asset="Mitcad-${MITCAD_VERSION}-${MITCAD_ARCH}.AppImage"; \
     base="https://github.com/mitcad/Mitcad/releases/download/v${MITCAD_VERSION}"; \
-    mkdir -p /opt/mitcad/bin /tmp/mitcad; \
+    mkdir -p /tmp/mitcad; \
     cd /tmp/mitcad; \
     curl --proto '=https' -fsSLo "${asset}" "${base}/${asset}"; \
     printf '%s  %s\n' "${MITCAD_APPIMAGE_SHA256}" "${asset}" | sha256sum -c -; \
-    install -m 0755 "${asset}" /opt/mitcad/Mitcad.AppImage; \
+    chmod +x "${asset}"; \
+    "./${asset}" --appimage-extract > /dev/null; \
+    chmod -R a+rX squashfs-root; \
+    mv squashfs-root /opt/mitcad; \
+    mkdir -p /opt/mitcad/bin; \
     rm -rf /tmp/mitcad
 
 COPY scripts/mitcad-cli /opt/mitcad/bin/mitcad-cli

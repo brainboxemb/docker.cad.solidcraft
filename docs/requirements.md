@@ -75,9 +75,9 @@ time.
 
 `ghcr.io/brainboxemb/cad-mitcad:vX.Y.Z` contains:
 
-- the exact pinned Mitcad AppImage;
-- an owner-provided `mitcad-cli` wrapper that starts the AppImage CLI with
-  headless AppImage/Qt settings;
+- the contents of the exact pinned Mitcad AppImage, extracted once;
+- an owner-provided `mitcad-cli` wrapper that starts the CLI with
+  headless Qt settings;
 - Python 3.12 and only the system/runtime dependencies required to execute
   Mitcad on its separately pinned Ubuntu 24.04 base.
 

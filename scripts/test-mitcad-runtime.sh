@@ -18,6 +18,11 @@ if command -v cadcraft-cli >/dev/null 2>&1; then
     exit 1
 fi
 
+if [ ! -x /opt/mitcad/AppRun ] || ls -d /tmp/appimage_extracted_* >/dev/null 2>&1; then
+    echo "Mitcad must be extracted once, in /opt/mitcad" >&2
+    exit 1
+fi
+
 python - <<'PY'
 import importlib.util
 import json
