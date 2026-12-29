@@ -2,20 +2,21 @@
 
 ## Current released state
 
-Runtime v0.3.17 (SolidCraft 0.75.0) is published. The immutable
-[release](https://github.com/brainboxemb/docker.cad.solidcraft/releases/tag/v0.3.17)
-and [tagged Build](https://github.com/brainboxemb/docker.cad.solidcraft/actions/runs/52282910010)
+Runtime v0.3.18 (SolidCraft 0.76.0 and Mitcad 0.98.0) is published. The immutable
+[release](https://github.com/brainboxemb/docker.cad.solidcraft/releases/tag/v0.3.18)
+and [tagged Build](https://github.com/brainboxemb/docker.cad.solidcraft/actions/runs/52512405461)
 are verified; all three role builds and clean-pull smoke tests passed.
 Use versions.env at the release tag for exact dependency pins.
 
-The corrected SCPF candidate passed 515 library tests and all 335 CAD
-stages (52143680295). The catalog candidate passed all 144 module tests
-and 43 model variants (52141191256). The owner approved the exact-pair
-Slot Family exception and two drawing image updates for intentional
-upstream material/mass presentation. The strict saved-design deviation
-remains +0.106676 mm³ against the 0.02 mm³ target; see SCPF #1038.
+The approved SCPF candidate passed 515 library tests and all 335 CAD
+stages (52511692611). The catalog candidate passed 144 module tests
+and all 43 model variants (52507656399). Both native reference captures
+(52513004975) match their independently captured candidate data.
+The owner approved the existing exact-pair Slot Family exception for
+0.3.18 / 0.76.0 only; the strict saved-design deviation remains
++0.106676 mm³ against the 0.02 mm³ target; see SCPF #1038.
 Historical bracket and rail failures still reproduce; retain the fixes.
-See #61 for qualification and release evidence.
+See #64 for qualification and release evidence.
 
 ## Current role boundary
 
