@@ -1,5 +1,6 @@
 """Test the installed SolidCraft CLI and its runtime dependencies."""
 
+import importlib
 import importlib.util
 import json
 import math
@@ -9,6 +10,7 @@ import tempfile
 import unittest
 from collections import deque
 from pathlib import Path
+from shutil import which
 from typing import Any
 
 from PIL import Image
@@ -98,8 +100,6 @@ class SolidCraftRuntimeTests(unittest.TestCase):
         ):
             self.assertIsNone(importlib.util.find_spec(module), module)
         self.assertFalse(Path("/opt/build123d").exists())
-        from shutil import which
-
         self.assertIsNone(which("cadcraft-cli"))
 
     def test_cli_version(self) -> None:

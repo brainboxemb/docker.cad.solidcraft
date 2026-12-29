@@ -89,7 +89,9 @@ class MitcadRuntimeTests(unittest.TestCase):
                     })
                     self.assertEqual(initialized.get("protocolVersion"), "2025-11-25")
                     client.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
-                    resource = client.request("resources/read", {"uri": "mitcad://reference/commands"})
+                    resource = client.request(
+                        "resources/read", {"uri": "mitcad://reference/commands"},
+                    )
                     contents = resource.get("contents")
                     self.assertIsInstance(contents, list)
                     self.assertTrue(contents, "Mitcad command reference is empty")

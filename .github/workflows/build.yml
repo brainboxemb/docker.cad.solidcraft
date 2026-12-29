@@ -31,7 +31,6 @@ permissions:
   contents: read
 
 # Cancel obsolete candidate builds, but never interrupt a tagged release.
-
 concurrency:
   group: cad-runtime-${{ github.ref }}
   cancel-in-progress: ${{ github.ref_type != 'tag' }}
@@ -87,7 +86,8 @@ jobs:
       - name: Check Python source and shell syntax
         run: |
           python3 -m compileall -q tests/integration
-          bash -n scripts/build.sh scripts/release-notes.sh
+          for script in scripts/*.sh; do bash -n "$script"; done
+          ./scripts/release-notes.sh "v$(sed -n 's/^RUNTIME_VERSION=//p' versions.env)" >/dev/null
           for script in runtime/bin/*; do sh -n "$script"; done
 
       - name: Set up Docker Buildx

@@ -11,7 +11,7 @@ docker run --rm -v "$PWD:/work" -w /work \
   ghcr.io/brainboxemb/cad-solidcraft:v0.3.20 solidcraft-cli --help
 docker run --rm ghcr.io/brainboxemb/cad-mitcad:v0.3.20 mitcad-cli --help
 docker run --rm ghcr.io/brainboxemb/cad-reference:v0.3.20 \
-  /opt/build123d/bin/python -c 'import build123d; print(build123d.__version__)'
+  /opt/build123d/bin/python -c 'import build123d; import importlib.metadata; print(importlib.metadata.version("build123d"))'
 ```
 
 Mount inputs and output directories explicitly. Supply the released verification

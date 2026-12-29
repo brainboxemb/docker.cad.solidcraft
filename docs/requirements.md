@@ -121,8 +121,8 @@ SolidCraft smoke proves:
   the component-definition origin; the owner smoke uses the same replay shape
   retained by Forge #753 and requires exactly two disconnected rendered
   foreground islands;
-- a parameter-driven native Slot width replays successfully, guarding the
-  engine contract required by Forge rather than only checking process startup;
+- native Slot width, dimensioned length and parameter-driven coordinates
+  replay successfully; an undefined coordinate expression is rejected;
 - PyYAML and Pillow are present;
 - `cad_verification` is absent;
 - heavy geometry/reference modules are absent;
