@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# Run the installed integration suite for this image.
+set -eu
+cad-mitcad-info
+exec python /opt/cad-runtime/tests/mitcad/test_runtime.py "$@"

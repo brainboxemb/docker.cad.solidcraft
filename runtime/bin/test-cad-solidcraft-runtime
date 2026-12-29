@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# Run the installed integration suite for this image.
+set -eu
+cad-solidcraft-info
+exec python /opt/cad-runtime/tests/solidcraft/test_runtime.py "$@"

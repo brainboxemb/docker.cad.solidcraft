@@ -1,3 +1,4 @@
+# Build arguments come from versions.env through scripts/build.sh.
 ARG PYTHON_IMAGE
 ARG MITCAD_IMAGE
 FROM ${PYTHON_IMAGE} AS common
@@ -72,8 +73,9 @@ RUN set -eux; \
     test -x /opt/solidcraft/bin/solidcraft-cli; \
     rm -rf /tmp/solidcraft
 
-COPY scripts/cad-solidcraft-info /usr/local/bin/cad-solidcraft-info
-COPY scripts/test-solidcraft-runtime.sh /usr/local/bin/test-cad-solidcraft-runtime
+COPY runtime/bin/cad-solidcraft-info /usr/local/bin/cad-solidcraft-info
+COPY runtime/bin/test-cad-solidcraft-runtime /usr/local/bin/test-cad-solidcraft-runtime
+COPY tests/integration/solidcraft/ /opt/cad-runtime/tests/solidcraft/
 
 RUN chmod +x \
         /usr/local/bin/cad-solidcraft-info \
@@ -83,6 +85,7 @@ RUN chmod +x \
 CMD ["cad-solidcraft-info"]
 
 
+# Mitcad needs a newer native ABI than the shared Bookworm base.
 FROM ${MITCAD_IMAGE} AS mitcad
 
 ARG RUNTIME_VERSION
@@ -157,9 +160,10 @@ RUN set -eux; \
     mkdir -p /opt/mitcad/bin; \
     rm -rf /tmp/mitcad
 
-COPY scripts/mitcad-cli /opt/mitcad/bin/mitcad-cli
-COPY scripts/cad-mitcad-info /usr/local/bin/cad-mitcad-info
-COPY scripts/test-mitcad-runtime.sh /usr/local/bin/test-cad-mitcad-runtime
+COPY runtime/bin/mitcad-cli /opt/mitcad/bin/mitcad-cli
+COPY runtime/bin/cad-mitcad-info /usr/local/bin/cad-mitcad-info
+COPY runtime/bin/test-cad-mitcad-runtime /usr/local/bin/test-cad-mitcad-runtime
+COPY tests/integration/mitcad/ /opt/cad-runtime/tests/mitcad/
 
 RUN chmod +x \
         /opt/mitcad/bin/mitcad-cli \
@@ -170,6 +174,7 @@ RUN chmod +x \
 CMD ["cad-mitcad-info"]
 
 
+# build123d needs an isolated environment to coexist with CadQuery.
 FROM common AS reference
 
 ARG PYTHONSCAD_VERSION
@@ -205,8 +210,9 @@ RUN python -m pip install \
     && /opt/build123d/bin/python -m pip install --upgrade pip setuptools wheel \
     && /opt/build123d/bin/python -m pip install "build123d==${BUILD123D_VERSION}"
 
-COPY scripts/cad-reference-info /usr/local/bin/cad-reference-info
-COPY scripts/test-reference-runtime.sh /usr/local/bin/test-cad-reference-runtime
+COPY runtime/bin/cad-reference-info /usr/local/bin/cad-reference-info
+COPY runtime/bin/test-cad-reference-runtime /usr/local/bin/test-cad-reference-runtime
+COPY tests/integration/reference/ /opt/cad-runtime/tests/reference/
 
 RUN chmod +x \
         /usr/local/bin/cad-reference-info \
