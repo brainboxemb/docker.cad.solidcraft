@@ -1,153 +1,95 @@
-# SolidCraft CAD runtime requirements
+# Requirements
 
-## Ownership
+## Purpose
 
-`docker.cad.solidcraft` owns reusable CAD engine/runtime packages only.
+This repository must build, test and publish Docker images containing CAD
+software and the libraries needed to run it.
 
-Consumer repositories select released immutable images. They do not own the
-Dockerfile, engine pins, runtime package composition or publication flow.
+CAD projects must be able to select an image version independently of their
+own model code and CAD verification library. The verification library must not
+be installed in the Docker images.
 
-Verification policy and verification-library versions are consumer/CI
-dependencies and are deliberately not baked into these runtime images.
+## Image contents
 
-## Versioning
+| Image | Required software |
+| --- | --- |
+| cad-solidcraft | SolidCraft, PyYAML, Pillow and required system libraries |
+| cad-reference | PythonSCAD, pyBOSL2, CadQuery, build123d, Pillow, trimesh, scipy, matplotlib, PyYAML and required system libraries |
+| cad-mitcad | Mitcad extracted from the selected AppImage, Python 3.12, a headless CLI wrapper and required system libraries on the selected Ubuntu 24.04 base |
 
-One repository release version governs all role images.
+The SolidCraft image must not contain the reference CAD libraries, trimesh,
+scipy, matplotlib or CADCraft. The reference image must not contain SolidCraft,
+Mitcad or CADCraft. The Mitcad image must not contain SolidCraft, CADCraft or
+the reference CAD and geometry libraries.
 
-- `versions.env::RUNTIME_VERSION` is the release source of truth.
-- Repository release tags use `vX.Y.Z`.
-- Every role image published by that release uses the same immutable `vX.Y.Z`.
-- `:edge` represents current `main`.
-- Existing release/image tags are never overwritten.
+None of the images may contain `lib.py.cad.verification` (the Python package
+`cad_verification`).
 
-## Engine release selection
+Mitcad must be extracted once during the build. The CLI must run without a
+desktop session. Forge remains responsible for generating Mitcad commands,
+mapping topology and testing project models.
 
-When deliberately upgrading a CAD engine, qualify the current stable upstream
-release available when the work starts. Record its exact tag/commit provenance.
+## Software versions and releases
 
-An older engine release may be selected only when the current stable release
-has a concrete, reproducible incompatibility. That exception and its proof must
-be recorded in the owner-repository issue. The first release containing one
-required fix is not by itself the preferred target.
-
-## SolidCraft role
-
-`ghcr.io/brainboxemb/cad-solidcraft:vX.Y.Z` contains:
-
-- SolidCraft;
-- PyYAML;
-- Pillow;
-- SolidCraft system dependencies.
-
-It must not contain:
-
-- `lib.py.cad.verification` / `cad_verification`;
-- trimesh, scipy or matplotlib;
-- PythonSCAD, pyBOSL2, CadQuery, build123d or CADCraft.
-
-The consumer supplies the exact released verification package at execution
-time, for example as a mounted wheel on `PYTHONPATH`.
-
-## Reference role
-
-`ghcr.io/brainboxemb/cad-reference:vX.Y.Z` contains:
-
-- PythonSCAD;
-- pyBOSL2;
-- CadQuery;
-- build123d;
-- Pillow;
-- trimesh;
-- scipy;
-- matplotlib;
-- PyYAML;
-- required system dependencies.
-
-It must not contain:
-
-- SolidCraft, Mitcad or CADCraft;
-- `lib.py.cad.verification` / `cad_verification`.
-
-The consumer supplies the exact released verification package at execution
-time.
-
-## Mitcad role
-
-`ghcr.io/brainboxemb/cad-mitcad:vX.Y.Z` contains:
-
-- the contents of the exact pinned Mitcad AppImage, extracted once;
-- an owner-provided `mitcad-cli` wrapper that starts the CLI with
-  headless Qt settings;
-- Python 3.12 and only the system/runtime dependencies required to execute
-  Mitcad on its separately pinned Ubuntu 24.04 base.
-
-It must not contain:
-
-- SolidCraft;
-- CADCraft;
-- PythonSCAD, pyBOSL2, CadQuery or build123d;
-- `lib.py.cad.verification` / `cad_verification`;
-- the heavy trimesh/scipy/matplotlib reference stack.
-
-Mitcad SCPF lowering, command documents, topology binding and model checks remain
-owned by Forge. The runtime image owns only executable packaging and its narrow
-CLI/MCP smoke.
-
-## Dependency boundary
-
-A verification-library release must not require a Docker runtime release.
-
-Likewise, a model-local `verification/verify.py` change must never require a
-runtime rebuild.
-
-A runtime release is required only when CAD engine versions, system/stable
-runtime dependencies or image composition change.
+- One Docker release number must be used for all three images.
+- RUNTIME_VERSION in versions.env defines the Docker release number.
+- Release tags must use the format vX.Y.Z. Published version tags must not
+  be overwritten.
+- The edge tag must be used for published builds from main.
+- When upgrading a CAD program, use the current stable upstream release
+  available at the start of the work. Record the upstream tag and commit.
+  Use an older version only if a reproducible problem prevents use of the
+  current version. Document the reason in the issue.
+- A change to installed CAD software, system libraries or image contents
+  requires a new Docker release before distribution under a version tag.
+  A change to a project's models or verification library alone must not
+  require a Docker release.
 
 ## Build and publication
 
-- pull requests build and smoke-test all role images without publishing;
-- `main` publishes and smoke-tests all `:edge` role images;
-- immutable `vX.Y.Z` tags publish and smoke-test all role images;
-- the release workflow validates exact version and commit;
-- no GitHub Actions cache transport is used for Docker layers.
+- Pull requests affecting the build must build and test all three images
+  without publishing them.
+- Build changes on main must publish and test all three edge images.
+- Versioned releases must build, publish and test all three images from
+  the specified Git tag.
+- The release workflow must check the requested version and commit.
+- Docker layers must not be stored in the GitHub Actions cache.
 
-## Smoke tests
+## Integration tests
 
-SolidCraft smoke proves:
+### SolidCraft
 
-- `solidcraft-cli` starts and reports the exact pinned SolidCraft version;
-- a reusable component containing a native joined Cylinder can be copied,
-  translated and rotated without leaving a third visible source/tool object at
-  the component-definition origin; the owner smoke uses the same replay shape
-  retained by Forge #753 and requires exactly two disconnected rendered
-  foreground islands;
-- native Slot width, dimensioned length and parameter-driven coordinates
-  replay successfully; an undefined coordinate expression is rejected;
-- PyYAML and Pillow are present;
-- `cad_verification` is absent;
-- heavy geometry/reference modules are absent;
-- `cadcraft-cli` is absent.
+The tests must check that:
 
-Reference smoke proves:
+- The CLI starts and reports the specified SolidCraft version.
+- Required Slot and dimensioned sketch commands are available.
+- Parameter-driven Slot width, length and coordinates work, and undefined
+  coordinate expressions are rejected.
+- A component containing a joined Cylinder can be copied, moved and rotated.
+  The rendered image must contain exactly two substantial, disconnected
+  objects, with no detached source or tool geometry (Forge #753).
+- PyYAML and Pillow can be imported.
+- The excluded packages and CADCraft CLI are absent.
 
-- PythonSCAD, pyBOSL2, CadQuery and build123d import successfully;
-- PythonSCAD, CadQuery and build123d report their exact pinned versions;
-- Pillow, trimesh, scipy and matplotlib are present;
-- `cad_verification` is absent;
-- SolidCraft, Mitcad and CADCraft are absent.
+### Reference
 
-Mitcad smoke proves:
+The tests must check that:
 
-- `mitcad-cli` reports the exact pinned Mitcad version;
-- the MCP server accepts the pinned protocol and exposes the command-reference
-  resource with required native commands;
-- `cad_verification`, SolidCraft, CADCraft and the reference-engine Python
-  stack are absent.
+- PythonSCAD, pyBOSL2, CadQuery and build123d can be imported.
+- PythonSCAD, CadQuery and build123d report the specified versions.
+- Pillow, trimesh, scipy, matplotlib and PyYAML can be imported.
+- The excluded CAD software and verification library are absent.
 
-## Consumer migration
+### Mitcad
 
-Runtime releases and verification-library releases are independent.
+The tests must check that:
 
-Consumers update an immutable runtime image only when runtime contents change.
-Consumers update their verification dependency pin independently when a
-verification-library release is required.
+- The CLI starts and reports the specified Mitcad version.
+- The MCP server accepts the required protocol and returns its command
+  reference with the required commands.
+- The AppImage is extracted once and the excluded software is absent.
+
+## Use by other projects
+
+Projects must choose the published image and verification-library versions
+separately. Updating one dependency must not force an update of the other.

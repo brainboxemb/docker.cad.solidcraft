@@ -1,48 +1,95 @@
-# CAD Docker runtimes
+# CAD Docker images
 
-Build and publish reusable Linux containers for CAD model generation and verification. Each image contains one CAD toolchain; project code, models and the separately released verification library are supplied by the consumer.
+This repository builds three Docker images for running CAD software on Linux.
+The images are used by CAD projects and their automated tests. They contain the
+CAD programs and the libraries needed to run them, but not the project models
+or the separate CAD verification library.
 
 ## Available images
 
-| Image (GHCR) | Contents | Use |
+| Docker image | Software | What it is used for |
 | --- | --- | --- |
-| `ghcr.io/brainboxemb/cad-solidcraft` | SolidCraft CLI, Python, Pillow, PyYAML | Build and render SolidCraft models |
-| `ghcr.io/brainboxemb/cad-reference` | PythonSCAD, pyBOSL2, CadQuery, build123d, Pillow, trimesh, scipy, matplotlib, PyYAML | Independent geometry checks |
-| `ghcr.io/brainboxemb/cad-mitcad` | Mitcad CLI/MCP, Python, PyYAML | Headless Mitcad execution |
+| `ghcr.io/brainboxemb/cad-solidcraft` | SolidCraft, Python, Pillow, PyYAML | Create CAD models and render images with SolidCraft. |
+| `ghcr.io/brainboxemb/cad-reference` | PythonSCAD, pyBOSL2, CadQuery, build123d, Pillow, trimesh, scipy, matplotlib, PyYAML | Generate and compare geometry using independent CAD libraries. |
+| `ghcr.io/brainboxemb/cad-mitcad` | Mitcad, Python, PyYAML | Run the Mitcad command-line interface and MCP server without a desktop session. |
 
-A single repository release publishes all three images with the same tag. The tag is the **Docker runtime version**, not the CAD engine version. Use a published `vX.Y.Z` tag for repeatable builds; `edge` is a moving development tag.
+All three images use the same Docker release number. This number is different
+from the version of the CAD program installed in the image.
 
-See [RELEASES.md](RELEASES.md) for the exact engine versions in each published release and [GitHub Releases](https://github.com/brainboxemb/docker.cad.solidcraft/releases) for available tags. The current build inputs are in [versions.env](versions.env).
+For example, Docker release v0.3.20 contains the following CAD versions:
+
+| CAD software | Version |
+| --- | --- |
+| SolidCraft | 0.77.0 |
+| Mitcad | 0.98.0 |
+| PythonSCAD | 1.2.2 |
+| CadQuery | 2.8.0 |
+| build123d | 0.13.0 |
+
+See [RELEASES.md](RELEASES.md) for all released versions, including the pyBOSL2
+commit. The versions used for the next build are specified in
+[versions.env](versions.env).
+
+Use a versioned image for normal use. The `edge` tag is updated when a build
+from the main branch is published. It is intended for testing changes before
+a release.
 
 ## Quick start
 
-For example, pull and inspect release v0.3.20:
+Docker is required. The images run on Linux x86_64, including Docker Desktop
+on Windows with Linux containers enabled.
+
+Pull an image and display its installed software versions:
 
 ```sh
 docker pull ghcr.io/brainboxemb/cad-solidcraft:v0.3.20
 docker run --rm ghcr.io/brainboxemb/cad-solidcraft:v0.3.20
+```
+
+Run the CAD command-line programs directly:
+
+```sh
 docker run --rm ghcr.io/brainboxemb/cad-solidcraft:v0.3.20 solidcraft-cli --version
-docker run --rm ghcr.io/brainboxemb/cad-reference:v0.3.20
 docker run --rm ghcr.io/brainboxemb/cad-mitcad:v0.3.20 mitcad-cli --help
 ```
 
-## Repository layout
+For the reference image, run Python:
 
-| Path | Purpose |
+```sh
+docker run --rm ghcr.io/brainboxemb/cad-reference:v0.3.20 python -c "import cadquery"
+```
+
+## Build and test
+
+From the repository directory on Linux or WSL, run:
+
+```sh
+./scripts/build.sh solidcraft cad-solidcraft:local
+docker run --rm cad-solidcraft:local test-cad-solidcraft-runtime
+```
+
+The build script reads the software versions from versions.env. Replace
+`solidcraft` with `reference` or `mitcad` to build the other images. See the
+[user manual](docs/user_manual.md) for the full commands and release procedure.
+
+## Repository contents
+
+| File or directory | Purpose |
 | --- | --- |
-| `Dockerfile` | Three image targets and the shared Python base |
-| `versions.env` | Engine, base-image and dependency versions |
-| `runtime/bin/` | Commands installed in the images |
-| `tests/integration/` | Tests run against real installed CAD engines |
-| `scripts/` | Local build and release utilities |
-| `.github/workflows/` | CI build, test and release workflows |
+| `Dockerfile` | Installs the software and runs the tests for each image. |
+| `versions.env` | Lists software versions, base images and download checksums. |
+| `runtime/bin/` | Shell commands installed inside the images. |
+| `scripts/` | Commands for building images and generating release notes. |
+| `tests/integration/` | Python tests and test files for the installed CAD software. |
+| `.github/workflows/` | GitHub Actions build and release workflows. |
 
 ## Documentation
 
-- [User manual](docs/user_manual.md): pull, use, build, test and release images.
-- [Design](docs/design.md): image contents, dependencies, tests and CI.
-- [Agent manual](docs/agent_manual.md): development and review procedure.
-- [Requirements](docs/requirements.md): supported behavior and release rules.
-- [Changelog](CHANGELOG.md): changes by release.
+- [User manual](docs/user_manual.md): how to use, build, test and release the images.
+- [Design](docs/design.md): how the images and CI workflows are implemented.
+- [Requirements](docs/requirements.md): what the images and release process must support.
+- [Agent manual](docs/agent_manual.md): instructions for automated coding agents.
+- [Release history](RELEASES.md): software versions in each Docker release.
+- [Changelog](CHANGELOG.md): changes made in each release.
 
-Track new work and unresolved problems in [GitHub Issues](https://github.com/brainboxemb/docker.cad.solidcraft/issues).
+Report problems and request changes in [GitHub Issues](https://github.com/brainboxemb/docker.cad.solidcraft/issues).
