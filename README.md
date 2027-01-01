@@ -16,12 +16,12 @@ or the separate CAD verification library.
 All three images use the same Docker release number. This number is different
 from the version of the CAD program installed in the image.
 
-For example, Docker release v0.3.20 contains the following CAD versions:
+For example, Docker release v0.3.21 contains the following CAD versions:
 
 | CAD software | Version |
 | --- | --- |
-| SolidCraft | 0.77.0 |
-| Mitcad | 0.98.0 |
+| SolidCraft | 0.79.0 |
+| Mitcad | 0.100.0 |
 | PythonSCAD | 1.2.2 |
 | CadQuery | 2.8.0 |
 | build123d | 0.13.0 |
@@ -30,7 +30,8 @@ See [RELEASES.md](RELEASES.md) for all released versions, including the pyBOSL2
 commit. The versions used for the next build are specified in
 [versions.env](versions.env).
 
-Use a versioned image for normal use. The `edge` tag is updated when a build
+Check the consumer compatibility notes in RELEASES.md before upgrading an
+existing CAD project. Use a versioned image for normal use. The `edge` tag is updated when a build
 from the main branch is published. It is intended for testing changes before
 a release.
 
@@ -42,21 +43,21 @@ on Windows with Linux containers enabled.
 Pull an image and display its installed software versions:
 
 ```sh
-docker pull ghcr.io/brainboxemb/cad-solidcraft:v0.3.20
-docker run --rm ghcr.io/brainboxemb/cad-solidcraft:v0.3.20
+docker pull ghcr.io/brainboxemb/cad-solidcraft:v0.3.21
+docker run --rm ghcr.io/brainboxemb/cad-solidcraft:v0.3.21
 ```
 
 Run the CAD command-line programs directly:
 
 ```sh
-docker run --rm ghcr.io/brainboxemb/cad-solidcraft:v0.3.20 solidcraft-cli --version
-docker run --rm ghcr.io/brainboxemb/cad-mitcad:v0.3.20 mitcad-cli --help
+docker run --rm ghcr.io/brainboxemb/cad-solidcraft:v0.3.21 solidcraft-cli --version
+docker run --rm ghcr.io/brainboxemb/cad-mitcad:v0.3.21 mitcad-cli --help
 ```
 
 For the reference image, run Python:
 
 ```sh
-docker run --rm ghcr.io/brainboxemb/cad-reference:v0.3.20 python -c "import cadquery"
+docker run --rm ghcr.io/brainboxemb/cad-reference:v0.3.21 python -c "import cadquery"
 ```
 
 ## Build and test
