@@ -1,13 +1,15 @@
 # Changelog
 
-## Unreleased
+## v0.3.21
 
 ### Changed
 
 - Separate installed runtime commands, Python integration tests and JSON fixtures.
 - Share local and CI build arguments; include component versions in release notes.
 - Clarify image contents, release history and build/test procedures.
-- Keep existing engine pins, image names and runtime commands unchanged.
+- Upgrade SolidCraft to 0.79.0 and Mitcad to 0.100.0.
+- Pin the upstream Mitcad Linux x86_64 AppImage checksum. Retain the SolidCraft
+  archive checksum check, reference engine pins, image names and runtime commands.
 
 ## v0.3.20
 
