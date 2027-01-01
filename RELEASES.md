@@ -7,6 +7,7 @@ its GitHub Release.
 
 | Runtime | SolidCraft | Mitcad | PythonSCAD | CadQuery | build123d | CADCraft | Verification |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [v0.3.21](https://github.com/brainboxemb/docker.cad.solidcraft/releases/tag/v0.3.21) | 0.79.0 | 0.100.0 | 1.2.2 | 2.8.0 | 0.13.0 | — | — |
 | [v0.3.20](https://github.com/brainboxemb/docker.cad.solidcraft/releases/tag/v0.3.20) | 0.77.0 | 0.98.0 | 1.2.2 | 2.8.0 | 0.13.0 | — | — |
 | [v0.3.19](https://github.com/brainboxemb/docker.cad.solidcraft/releases/tag/v0.3.19) | 0.77.0 | 0.98.0 | 1.2.2 | 2.8.0 | 0.13.0 | — | — |
 | [v0.3.18](https://github.com/brainboxemb/docker.cad.solidcraft/releases/tag/v0.3.18) | 0.76.0 | 0.98.0 | 1.2.2 | 2.8.0 | 0.13.0 | — | — |
@@ -42,3 +43,19 @@ specify the exact version installed in a particular image.
 - v0.3.20 changes Mitcad packaging, not its engine version.
 
 See [CHANGELOG.md](CHANGELOG.md) for functional changes.
+
+## v0.3.21 consumer compatibility
+
+All three image builds and clean-pull integration tests passed in
+[53141227158](https://github.com/brainboxemb/docker.cad.solidcraft/actions/runs/53141227158).
+The release is a selectable runtime; existing CAD projects must keep their
+previous pins until their own checks pass. SolidCraft still reports spurious
+completed-body changes in feature creation ([upstream #46242](https://github.com/tangency-labs/solidcraft/issues/46242));
+CBPF's evaluated-feature correction passes both original assembly tests and
+the full candidate library checks. The drawing title-block issue is tracked
+in [CBPF #1197](https://github.com/brainboxemb/lib.py.cad.cbpf/issues/1197).
+SCPF's strict Slot Family saved-edit check reproduces the known
++0.106676 mm³ deviation ([SCPF #1126](https://github.com/brainboxemb/lib.py.cad.scpf/issues/1126));
+the previous release-specific acceptance has not been extended. Mitcad 0.100
+returns paginated edge results ([CBF #107](https://github.com/brainboxemb/lib.py.cad.cbf/issues/107));
+CBF adoption is separate. No existing image tag has been changed.

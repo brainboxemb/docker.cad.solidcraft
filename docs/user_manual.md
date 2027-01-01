@@ -6,7 +6,7 @@ Use cad-solidcraft for SolidCraft, cad-reference for the independent CAD
 libraries, or cad-mitcad for Mitcad. Find the installed software versions in
 [RELEASES.md](../RELEASES.md).
 
-The following examples use Docker release v0.3.20. Use a published version
+The following examples use Docker release v0.3.21. Use a published version
 tag for normal work and edge only when testing an unreleased change.
 
 ## 2. Run an image
@@ -16,23 +16,23 @@ Install Docker with support for Linux x86_64 containers.
 Run an image without arguments to display its version information:
 
 ```sh
-docker run --rm ghcr.io/brainboxemb/cad-solidcraft:v0.3.20
-docker run --rm ghcr.io/brainboxemb/cad-reference:v0.3.20
-docker run --rm ghcr.io/brainboxemb/cad-mitcad:v0.3.20
+docker run --rm ghcr.io/brainboxemb/cad-solidcraft:v0.3.21
+docker run --rm ghcr.io/brainboxemb/cad-reference:v0.3.21
+docker run --rm ghcr.io/brainboxemb/cad-mitcad:v0.3.21
 ```
 
 To run a particular program, add its command after the image name:
 
 ```sh
-docker run --rm ghcr.io/brainboxemb/cad-solidcraft:v0.3.20 solidcraft-cli --help
-docker run --rm ghcr.io/brainboxemb/cad-mitcad:v0.3.20 mitcad-cli --help
-docker run --rm ghcr.io/brainboxemb/cad-reference:v0.3.20 python -c "import cadquery"
+docker run --rm ghcr.io/brainboxemb/cad-solidcraft:v0.3.21 solidcraft-cli --help
+docker run --rm ghcr.io/brainboxemb/cad-mitcad:v0.3.21 mitcad-cli --help
+docker run --rm ghcr.io/brainboxemb/cad-reference:v0.3.21 python -c "import cadquery"
 ```
 
 Use the separate interpreter for build123d:
 
 ```sh
-docker run --rm ghcr.io/brainboxemb/cad-reference:v0.3.20 \
+docker run --rm ghcr.io/brainboxemb/cad-reference:v0.3.21 \
   /opt/build123d/bin/python -c "import build123d"
 ```
 
@@ -41,7 +41,7 @@ For example, from a Bash terminal:
 
 ```sh
 docker run --rm -v "$PWD:/work" -w /work \
-  ghcr.io/brainboxemb/cad-solidcraft:v0.3.20 solidcraft-cli --help
+  ghcr.io/brainboxemb/cad-solidcraft:v0.3.21 solidcraft-cli --help
 ```
 
 The `-v` option makes the current directory available inside the container.
